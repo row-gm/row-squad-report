@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ROW Squad Report</title>
+<style>
+  :root{
+    --navy:#0A2E3F; --teal:#136B77; --cyan:#3FBFB0; --red:#D64545;
+    --sand:#F3EFE4; --foam:#fff; --ink:#152225; --soft:#4B5B60; --line:#DAD3C2;
+    --alt:#FAF8F2; --purple:#7A5AA8;
+    --sans:Arial,Helvetica,sans-serif;
+    --disp:'Arial Black',Arial,Helvetica,sans-serif;
+    --mono:'Courier New',Courier,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--sand);font-family:var(--sans);color:var(--ink);
+       font-size:16px;line-height:1.6}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+  .hero{background:radial-gradient(1100px 500px at 15% -10%,#114C5E 0%,var(--navy) 55%,#062029 100%);
+        color:var(--foam);padding:40px 32px;border-radius:14px}
+  .eyebrow{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.14em;
+           text-transform:uppercase;color:var(--foam);display:block;margin-bottom:12px}
+  h1{font-family:var(--disp);text-transform:uppercase;letter-spacing:.01em;
+     font-size:clamp(24px,5vw,34px);line-height:1.1;margin:0}
+  .sub{max-width:680px;margin:14px 0 0;font-size:16px;color:#CBDDE1}
+  h2{font-family:var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--navy);
+     font-size:22px;margin:0 0 10px}
+  h3{font-family:var(--disp);text-transform:uppercase;color:var(--navy);font-size:16px;
+     margin:22px 0 8px}
+  .card{background:var(--foam);border:1px solid var(--line);border-radius:12px;
+        padding:22px 24px;margin:22px 0 0}
+  .note{font-size:14px;color:var(--soft);margin:12px 0 0}
+  .call{border-left:4px solid var(--cyan);background:#EFFAF8;border-radius:0 10px 10px 0;
+        padding:14px 18px;margin:16px 0 0;font-size:14.5px}
+  .call.warn{border-left-color:var(--red);background:#FBEEEE}
+
+  /* drop zone */
+  #drop{border:2px dashed var(--teal);border-radius:14px;background:var(--foam);
+        padding:36px 24px;text-align:center;margin:22px 0 0;cursor:pointer;transition:.15s}
+  #drop.over{background:#EFFAF8;border-color:var(--navy)}
+  #drop b{display:block;font-family:var(--disp);text-transform:uppercase;color:var(--navy);
+          font-size:18px;margin-bottom:8px}
+  #drop span{color:var(--soft);font-size:14.5px}
+  input[type=file]{display:none}
+  .btn{display:inline-block;background:var(--navy);color:var(--foam);font-family:var(--disp);
+       text-transform:uppercase;letter-spacing:.03em;font-size:15px;padding:13px 26px;
+       border-radius:9px;border:0;cursor:pointer;margin:14px 6px 0 0}
+  .btn.ghost{background:var(--foam);color:var(--navy);border:2px solid var(--navy)}
+
+  table{border-collapse:collapse;width:100%;margin:12px 0 0}
+  th{background:var(--navy);color:var(--foam);font-family:var(--mono);font-weight:700;
+     font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:9px 10px;text-align:left}
+  td{padding:9px 10px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+  tr:nth-child(even) td{background:var(--alt)}
+  .num{font-family:var(--mono);font-weight:700;font-size:14px}
+  .scroll{overflow-x:auto}
+
+  .tag{display:inline-block;font-family:var(--mono);font-weight:700;font-size:10px;
+       letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:3px 8px;
+       margin-left:6px;white-space:nowrap}
+  .tag.stale{background:var(--red);color:#fff}
+  .tag.fresh{background:var(--teal);color:#fff}
+  .tag.sprint{background:var(--red);color:#fff}
+  .tag.middle{background:var(--purple);color:#fff}
+  .tag.distance{background:var(--navy);color:#fff}
+  .ahead{color:var(--teal);font-weight:700}
+  .behind{color:var(--red);font-weight:700}
+  .dim{color:var(--soft)}
+  .swimmer{border-top:3px solid var(--navy);margin-top:26px;padding-top:6px}
+  .who{font-family:var(--disp);text-transform:uppercase;color:var(--navy);font-size:20px}
+  .klass{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.06em;
+         text-transform:uppercase;color:var(--teal);margin:2px 0 0}
+  .grid{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 0}
+  .chip{flex:1;min-width:150px;background:var(--alt);border:1px solid var(--line);
+        border-radius:10px;padding:12px 14px}
+  .chip b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.09em;
+          text-transform:uppercase;color:var(--soft);margin-bottom:4px;font-weight:700}
+  .chip span{font-family:var(--disp);font-size:19px;color:var(--navy)}
+  .quad{border-left:4px solid var(--teal);padding:2px 0 2px 16px;margin:18px 0 0}
+  .quad.w{border-left-color:var(--red)}
+  .quad.o{border-left-color:var(--cyan)}
+  .quad.t{border-left-color:var(--purple)}
+  .quad h3{margin-top:0}
+  ul{margin:8px 0 0;padding-left:20px}
+  li{font-size:14.5px;margin-bottom:5px}
+  #status{margin:16px 0 0;font-size:14.5px;color:var(--soft)}
+  .hidden{display:none}
+
+  @media print{
+    body{background:#fff}
+    .hero,#drop,.noprint{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .card{border:0;padding:0;margin:16px 0 0;break-inside:avoid}
+    .swimmer{break-inside:avoid}
+    th{background:#eee;color:#000}
+  }
+  @media (max-width:640px){
+    td,th{font-size:13px;padding:7px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="eyebrow">ROW Swim Club</span>
+    <h1>Squad Report</h1>
+    <p class="sub">Drop in a set of swimrankings personal-best reports and get an
+      assessment of each swimmer and a SWOT for the group. Nothing is uploaded
+      anywhere &mdash; the files are read in your browser and stay on your machine.</p>
+  </div>
+
+  <div id="drop">
+    <b>Drop the PDFs here</b>
+    <span>or click to choose them. One personal-best report per swimmer.</span>
+    <input type="file" id="file" accept="application/pdf" multiple />
+  </div>
+  <div id="status"></div>
+
+  <div class="card noprint" id="help">
+    <h2>Getting the reports</h2>
+    <p>On <strong>swimrankings.net</strong>, open a swimmer, choose <strong>Personal
+      Bests</strong>, then the printer icon. The file saves as
+      <span class="num">pbest_&lt;name&gt;.pdf</span>. Do that for the group and drop
+      the whole set in at once.</p>
+    <div class="call"><strong>What this does.</strong> It runs the Goal Setting Tool's
+      ladder across each swimmer's events. Where a swimmer sits away from the ladder,
+      that is the finding: the ladder is the norm, and the gap between a swimmer's own
+      events is what tells you their shape.</div>
+    <div class="call warn"><strong>A best time over a year old is not the swimmer you
+      have.</strong> Stale times are excluded from the range read and listed separately,
+      because leaving them in produces a weakness that is really just an event they
+      stopped racing.</div>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="noprint" id="actions" style="display:none">
+    <button class="btn" onclick="window.print()">Print or save as PDF</button>
+    <button class="btn ghost" onclick="location.reload()">Start again</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+</script>
+<script>
+/* ENGINE — kept identical to engine.js, which is tested outside the browser. */
+/* ROW squad analysis — the engine.
+ *
+ * Kept separate from the page so it can be tested against the Python version
+ * without a browser. index.html inlines this at build time.
+ *
+ * Nothing here touches the network or the filesystem. It takes the text of a
+ * swimrankings personal-best report and returns an assessment.
+ */
+
+const ROW = (() => {
+
+  // ---- the ladder, exactly as the Goal Setting Tool publishes it ----------
+  const ADD = { 100: 5.0, 200: 10.0 };
+  const MID_400 = 12.5, MID_800 = 27.5;
+  const DROP = { free: [2.0, 3.0], back: [2.0, 3.0], breast: [4.0, 4.0], fly: [4.0, 4.0] };
+  const FLAT_SHARE = {
+    200: { fly: .2448, back: .2465, breast: .2811, free: .2276 },
+    400: { fly: .2512, back: .2452, breast: .2827, free: .2209 },
+  };
+  const LEG_SHARE = {
+    200: { fly: .2170, back: .2544, breast: .2912, free: .2374 },
+    400: { fly: .2284, back: .2567, breast: .2849, free: .2300 },
+  };
+  const IM_ADD = { 200: [6.5, 8.5], 400: [5.0, 10.0] };
+
+  const STALE_DAYS = 365;   // a best older than this is not the swimmer you have
+  const BAL = 0.4;          // percentage points, the medley balance band
+  const NARROW = 4.0;       // range width below this is a narrow swimmer
+  const WIDE = 9.0;         // above this, a specialist
+  const STROKES = ["fly", "back", "breast", "free"];
+
+  const STROKE_OF = {
+    Freestyle: "free", Backstroke: "back", Breaststroke: "breast",
+    Butterfly: "fly", Medley: "im",
+  };
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  // ---- helpers -----------------------------------------------------------
+  const secs = (t) => {
+    const p = String(t).split(":");
+    return p.length === 2 ? parseFloat(p[0]) * 60 + parseFloat(p[1]) : parseFloat(p[0]);
+  };
+  const fmt = (t) => {
+    if (t == null || isNaN(t)) return "—";
+    if (t < 60) return t.toFixed(2);
+    const m = Math.floor(t / 60);
+    return `${m}:${(t - m * 60).toFixed(2).padStart(5, "0")}`;
+  };
+  const daysAgo = (iso, today) => Math.round((today - new Date(iso + "T00:00:00")) / 86400000);
+
+  // ---- parsing a report --------------------------------------------------
+  const RE_HEAD = /^(.+?),\s+(.+?)\s+(\d{4})\s+[A-Z]{3}\b/;
+  const RE_COURSE = /^(Long|Short) Course/;
+  const RE_STROKE = /^(Freestyle|Backstroke|Breaststroke|Butterfly|Medley)\b/;
+  const RE_ROW = /^\s*(Freestyle|Backstroke|Breaststroke|Butterfly|Medley)?\s*(\d{2,4})m\s+((?:\d+:)?\d+\.\d\d)\s+(\d{1,2} \w{3} \d{4})\s+(\S.*?)(?:\s{2,}|$)/;
+  const RE_SPLITLINE = /^\s+(?:\d\)\s*)?(?:--\.--|\d+:?\d*\.?\d*)\s*\|/;
+  const RE_NUM = /(?:\d+:)?\d+\.\d\d/g;
+
+  function parseReport(text) {
+    const out = { Long: {}, Short: {} };
+    const dates = { Long: {}, Short: {} };
+    const rawSplits = { Long: {}, Short: {} };
+    let name = null, born = null, club = null, course = null, stroke = null, last = null;
+
+    for (const line of text.split("\n")) {
+      const h = line.match(RE_HEAD);
+      if (h && !name) {
+        name = `${h[2]} ${h[1].slice(0, 1)}`;
+        born = parseInt(h[3], 10);
+        const c = line.match(/[A-Z]{3} - \w+\s{2,}(.+?)\s*$/);
+        if (c) club = c[1].trim();
+        continue;
+      }
+      const c = line.match(RE_COURSE);
+      if (c) { course = c[1]; stroke = null; continue; }
+      if (!course) continue;
+
+      // A stroke can open with an event that has no time in it, so the label
+      // is matched on its own. Otherwise the medley events inherit butterfly.
+      const sl = line.match(RE_STROKE);
+      if (sl) stroke = STROKE_OF[sl[1]];
+
+      const m = line.match(RE_ROW);
+      if (m) {
+        if (m[1]) stroke = STROKE_OF[m[1]];
+        if (!stroke) continue;
+        const key = `${stroke}|${parseInt(m[2], 10)}`;
+        out[course][key] = secs(m[3]);
+        const [dd, mon, yy] = m[4].split(" ");
+        dates[course][key] = `${yy}-${String(MONTHS.indexOf(mon) + 1).padStart(2, "0")}-${dd.padStart(2, "0")}`;
+        last = key;
+        continue;
+      }
+      if (last && RE_SPLITLINE.test(line)) {
+        const nums = (line.match(RE_NUM) || []).map(secs);
+        if (nums.length) (rawSplits[course][last] ||= []).push(nums);
+      }
+    }
+    const splits = {
+      Long: cleanSplits(rawSplits.Long, out.Long),
+      Short: cleanSplits(rawSplits.Short, out.Short),
+    };
+    return { name, born, club, LC: out.Long, SC: out.Short,
+             DLC: dates.Long, DSC: dates.Short, SPLC: splits.Long, SPSC: splits.Short };
+  }
+
+  /* Keep only splits whose ORDER we can be sure of.
+   *
+   * swimrankings lays the longer events out in columns, so reading line by line
+   * returns the right numbers in the wrong sequence — and a scrambled set still
+   * sums to the right total, so checking the sum is not enough. Accept a set
+   * only when one line's numbers, in the order they appear, add up.
+   *
+   * A missing pacing read is a gap. A wrong one is worse than a gap. */
+  function cleanSplits(raw, times) {
+    const keep = {};
+    for (const [key, lines] of Object.entries(raw)) {
+      if (!(key in times)) continue;
+      const total = times[key];
+      const dist = parseInt(key.split("|")[1], 10);
+      let got = false;
+      for (const nums of lines) {
+        // Two safe layouts: plain laps, or laps with a running total every third.
+        const attempts = [nums, nums.filter((_, i) => i % 3 !== 2)];
+        for (const seq of attempts) {
+          for (const per of [50, 100]) {
+            const n = dist / per;
+            if (n < 2 || !Number.isInteger(n) || seq.length < n) continue;
+            const cand = seq.slice(0, n);
+            if (Math.abs(cand.reduce((a, b) => a + b, 0) - total) < 0.05) {
+              keep[key] = { per, splits: cand };
+              got = true; break;
+            }
+          }
+          if (got) break;
+        }
+        if (got) break;
+      }
+    }
+    return keep;
+  }
+
+  // ---- the ladder --------------------------------------------------------
+  const down = (t, from) => ({ 100: (t - 5) / 2, 200: (t - 10) / 2,
+                               400: (t - MID_400) / 2, 800: (t - MID_800) / 2 })[from];
+
+  function chain(t, dist) {
+    const out = { [dist]: t };
+    let v = t, d = dist;
+    while (d > 50) {
+      v = down(v, d);
+      d = { 100: 50, 200: 100, 400: 200, 800: 400 }[d];
+      out[d] = v;
+    }
+    v = out[50];
+    for (const c of [50, 100, 200]) {
+      v = v * 2 + (c === 200 ? MID_400 : ADD[c * 2]);
+      out[c * 2] = v;
+    }
+    out[800] = out[400] * 2 + MID_800;
+    return out;
+  }
+
+  /* Each event against what the swimmer's OTHER events predict. The ladder is
+   * the norm; a swimmer sitting away from it is the finding. */
+  /* Events older than STALE_DAYS are excluded from the comparison by default.
+   * A best time from four years ago is not the swimmer in front of you, and
+   * leaving it in produces a "weakness" that is really just an event they
+   * stopped racing. The excluded ones are still returned, flagged, so a coach
+   * can see what has not been raced. */
+  function profile(times, dates, today, stroke = "free", useStale = false) {
+    const all = [50, 100, 200, 400, 800].filter((d) => `${stroke}|${d}` in times);
+    const fresh = all.filter((d) => {
+      const iso = dates[`${stroke}|${d}`];
+      return !iso || useStale || daysAgo(iso, today) <= STALE_DAYS;
+    });
+    const ev = fresh.length >= 3 ? fresh : all;   // fall back rather than say nothing
+    if (ev.length < 3) return [];
+    const grids = {};
+    ev.forEach((e) => (grids[e] = chain(times[`${stroke}|${e}`], e)));
+    const rows = all.map((d) => {
+      const actual = times[`${stroke}|${d}`];
+      const preds = ev.filter((e) => e !== d).map((e) => grids[e][d]);
+      if (!preds.length) return null;
+      const expected = preds.reduce((a, b) => a + b, 0) / preds.length;
+      const iso = dates[`${stroke}|${d}`];
+      const age = iso ? daysAgo(iso, today) : null;
+      return { dist: d, actual, expected, gap: expected - actual,
+               pct: ((expected - actual) / expected) * 100,
+               age, date: iso, stale: age != null && age > STALE_DAYS,
+               counted: ev.includes(d) };
+    }).filter(Boolean);
+    rows.sort((a, b) => b.pct - a.pct);
+    rows.basis = ev;                 // which events the comparison was built on
+    return rows;
+  }
+
+  function classify(rows) {
+    const counted = rows.filter((r) => r.counted);
+    if (counted.length < 3)
+      return { label: "not enough races to read a range", width: null, shaky: true };
+    // If the comparison had to fall back onto stale times, the read still gets
+    // made but it is labelled, because it describes a past swimmer.
+    const staleBasis = counted.filter((r) => r.stale).length;
+    const oldest = Math.max(...counted.map((r) => r.age || 0));
+    const best = counted[0], worst = counted[counted.length - 1];
+    const width = best.pct - worst.pct;
+    const band = { 50: "sprint", 100: "sprint", 200: "middle distance",
+                   400: "distance", 800: "distance" }[best.dist];
+    const core = width < NARROW
+      ? "even range, no clear lean"
+      : `${band} ${width > WIDE ? "specialist" : "leaning"}, strongest at ${best.dist}`;
+    const shaky = staleBasis >= counted.length - 1;
+    const note = shaky
+      ? `read on times up to ${(oldest / 365).toFixed(1)} years old, so this describes a past swimmer`
+      : (staleBasis ? `${staleBasis} of ${counted.length} events are over a year old` : "");
+    return { label: core, width, best, worst, note, shaky, staleBasis,
+             counted: counted.length };
+  }
+
+  function pacing(splits) {
+    const out = [];
+    for (const [key, v] of Object.entries(splits)) {
+      const [stroke, distS] = key.split("|");
+      const dist = parseInt(distS, 10);
+      const arr = v.splits;
+      if (arr.length < 4 || stroke === "im") continue;
+      const drop = arr[1] - arr[0];
+      const mid = arr.slice(1, -1);
+      const held = mid.reduce((a, b) => a + b, 0) / mid.length;
+      const expect = DROP[stroke][dist >= 200 ? 1 : 0];
+      out.push({ stroke, dist, per: v.per, drop, expect, over: drop - expect,
+                 kick: held - arr[arr.length - 1] });
+    }
+    return out.sort((a, b) => b.over - a.over);
+  }
+
+  function medley(times, target) {
+    const leg = target === 200 ? 100 : 200;
+    if (!STROKES.every((st) => `${st}|${leg}` in times)) return null;
+    const flats = {};
+    STROKES.forEach((st) => (flats[st] = times[`${st}|${leg}`]));
+    const total = STROKES.reduce((a, st) => a + flats[st], 0);
+    const rows = STROKES.map((st) => {
+      const mine = (flats[st] / total) * 100;
+      const bench = FLAT_SHARE[target][st] * 100;
+      return { stroke: st, time: flats[st], mine, bench, diff: mine - bench };
+    }).sort((a, b) => b.diff - a.diff);
+    const imKey = `im|${target}`;
+    let band = null;
+    if (imKey in times) {
+      const [lo, hi] = IM_ADD[target];
+      band = { lo: total / 2 + lo, hi: total / 2 + hi, actual: times[imKey],
+               add: times[imKey] - total / 2,
+               inside: times[imKey] >= total / 2 + lo && times[imKey] <= total / 2 + hi };
+    }
+    // seconds available if the slowest stroke came back to the benchmark share
+    const worst = rows[0];
+    const gain = worst.diff > BAL ? (total * (worst.diff / 100)) / 2 : 0;
+    return { rows, total, band, leg, worst, gain };
+  }
+
+  function assess(sw, course, today) {
+    const times = course === "LC" ? sw.LC : sw.SC;
+    const dates = course === "LC" ? sw.DLC : sw.DSC;
+    const splits = course === "LC" ? sw.SPLC : sw.SPSC;
+    const rows = profile(times, dates, today);
+    const stale = Object.entries(dates)
+      .map(([k, v]) => ({ key: k, days: daysAgo(v, today), date: v }))
+      .filter((x) => x.days > STALE_DAYS)
+      .sort((a, b) => b.days - a.days);
+    const recent = Object.entries(dates)
+      .map(([k, v]) => ({ key: k, days: daysAgo(v, today), date: v, time: times[k] }))
+      .filter((x) => x.days <= STALE_DAYS)
+      .sort((a, b) => a.days - b.days);
+    return { course, rows, klass: classify(rows), pacing: pacing(splits),
+             medley: { 200: medley(times, 200), 400: medley(times, 400) },
+             stale, recent, count: Object.keys(times).length };
+  }
+
+  // ---- group ------------------------------------------------------------
+  function swot(squad, course, today) {
+    const per = squad.map((sw) => ({ sw, a: assess(sw, course, today) }));
+    const strengths = {}, weaknesses = {}, imSlow = {};
+    const gains = [], stale = [], narrow = [], overpace = [];
+
+    per.forEach(({ sw, a }) => {
+      if (a.rows.length) {
+        const b = a.rows[0], w = a.rows[a.rows.length - 1];
+        (strengths[b.dist] ||= []).push(sw.name);
+        (weaknesses[w.dist] ||= []).push(sw.name);
+        if (a.klass.width != null && a.klass.width < NARROW)
+          narrow.push({ name: sw.name, width: a.klass.width });
+      }
+      a.stale.forEach((s) => stale.push({ name: sw.name, ...s }));
+      a.pacing.filter((p) => p.over > 1.0)
+        .forEach((p) => overpace.push({ name: sw.name, ...p }));
+      [200, 400].forEach((t) => {
+        const m = a.medley[t];
+        if (!m) return;
+        m.rows.filter((r) => r.diff > BAL)
+          .forEach((r) => (imSlow[r.stroke] ||= new Set()).add(sw.name));
+        if (m.gain > 0)
+          gains.push({ name: sw.name, target: t, stroke: m.worst.stroke, secs: m.gain });
+      });
+    });
+
+    gains.sort((a, b) => b.secs - a.secs);
+    stale.sort((a, b) => b.days - a.days);
+    overpace.sort((a, b) => b.over - a.over);
+    return { per, strengths, weaknesses, imSlow, gains, stale, narrow, overpace,
+             n: squad.length };
+  }
+
+  return { parseReport, assess, swot, profile, classify, pacing, medley, chain,
+           fmt, secs, daysAgo, STALE_DAYS, BAL, NARROW, WIDE, STROKES,
+           LEG_SHARE, FLAT_SHARE, IM_ADD, DROP };
+})();
+</script>
+<script>
+const TODAY = new Date();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+/* pdf.js gives text as positioned items. Rebuild lines by y position, and pad by
+ * x, so the layout matches what pdftotext -layout produces. The parser depends
+ * on column spacing, so this step matters. */
+async function pdfToText(file) {
+  const buf = await file.arrayBuffer();
+  const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+  let out = "";
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const tc = await page.getTextContent();
+    const lines = new Map();
+    for (const it of tc.items) {
+      if (!it.str.trim()) continue;
+      const y = Math.round(it.transform[5]);
+      let key = y;
+      for (const k of lines.keys()) if (Math.abs(k - y) <= 2) { key = k; break; }
+      if (!lines.has(key)) lines.set(key, []);
+      lines.get(key).push({ x: it.transform[4], s: it.str });
+    }
+    const ys = [...lines.keys()].sort((a, b) => b - a);
+    for (const y of ys) {
+      const parts = lines.get(y).sort((a, b) => a.x - b.x);
+      let line = "";
+      for (const p2 of parts) {
+        const col = Math.round(p2.x / 4.2);
+        if (col > line.length) line += " ".repeat(col - line.length);
+        line += p2.s;
+      }
+      out += line + "\n";
+    }
+    out += "\n";
+  }
+  return out;
+}
+
+function rowsTable(rows) {
+  let h = `<div class="scroll"><table><tr><th>Event</th><th>Best</th>
+    <th>Range says</th><th>Ahead</th><th>Set</th></tr>`;
+  for (const r of rows) {
+    const cls = r.pct >= 0 ? "ahead" : "behind";
+    const tag = r.stale ? `<span class="tag stale">not counted</span>` : "";
+    h += `<tr${r.stale ? ' class="dim"' : ""}>
+      <td>${r.dist} m free${tag}</td>
+      <td class="num">${ROW.fmt(r.actual)}</td>
+      <td class="num dim">${ROW.fmt(r.expected)}</td>
+      <td class="num ${cls}">${r.pct >= 0 ? "+" : ""}${r.pct.toFixed(1)}%</td>
+      <td class="dim">${r.date || "—"}${r.age != null ? ` <span class="dim">(${Math.round(r.age/30)} mo)</span>` : ""}</td></tr>`;
+  }
+  return h + "</table></div>";
+}
+
+function medleyTable(m, target) {
+  if (!m) return "";
+  let h = `<h3>${target} IM &mdash; which stroke is holding it back</h3>`;
+  if (m.band) {
+    h += `<p class="note">Adding his or her four ${m.leg}s and halving gives
+      ${ROW.fmt(m.total / 2)}. With the published add-on that predicts
+      <strong>${ROW.fmt(m.band.lo)} to ${ROW.fmt(m.band.hi)}</strong>, against an actual
+      <strong>${ROW.fmt(m.band.actual)}</strong> &mdash; ${m.band.inside
+        ? "inside the band" : "outside the band"}.</p>`;
+  }
+  h += `<div class="scroll"><table><tr><th>Stroke</th><th>Best ${m.leg}</th>
+    <th>Share of their four</th><th>Benchmark</th><th>Read</th></tr>`;
+  for (const r of m.rows) {
+    const read = r.diff > ROW.BAL ? '<span class="behind">relatively slow</span>'
+      : r.diff < -ROW.BAL ? '<span class="ahead">relatively fast</span>' : "balanced";
+    h += `<tr><td>${r.stroke}</td><td class="num">${ROW.fmt(r.time)}</td>
+      <td class="num">${r.mine.toFixed(2)}%</td><td class="num dim">${r.bench.toFixed(2)}%</td>
+      <td>${read} <span class="dim">(${r.diff >= 0 ? "+" : ""}${r.diff.toFixed(2)})</span></td></tr>`;
+  }
+  h += "</table></div>";
+  if (m.gain > 0)
+    h += `<div class="call"><strong>${m.worst.stroke} is the limiter.</strong>
+      Bringing it back to the benchmark share is worth about
+      <strong>${m.gain.toFixed(1)} seconds</strong> on the ${target} IM.
+      Back and breaststroke move medley results most, butterfly least.</div>`;
+  return h;
+}
+
+function swimmerCard(sw, a) {
+  const k = a.klass;
+  const band = k.best ? { 50:"sprint",100:"sprint",200:"middle",400:"distance",800:"distance" }[k.best.dist] : "";
+  let h = `<div class="swimmer"><div class="who">${esc(sw.name)}
+    <span class="dim" style="font-family:var(--sans);font-size:14px;text-transform:none">
+    born ${sw.born}${sw.club ? " &middot; " + esc(sw.club) : ""}</span></div>
+    <div class="klass">${a.course === "LC" ? "Long course" : "Short course"} &middot;
+      ${esc(k.label)}${k.width != null ? ` &middot; ${k.width.toFixed(1)} points of range` : ""}
+      ${band ? `<span class="tag ${band}">${band}</span>` : ""}</div>`;
+  if (k.note) h += `<div class="call warn"><strong>Read with care.</strong> ${esc(k.note)}.</div>`;
+  if (a.rows.length) h += rowsTable(a.rows);
+  else h += `<p class="note">Not enough freestyle events to read a range. Needs three.</p>`;
+
+  const hard = a.pacing.filter(p => p.over > 1.0);
+  const fade = a.pacing.filter(p => p.kick < 0);
+  if (hard.length || fade.length) {
+    h += `<h3>Pacing</h3><ul>`;
+    if (hard.length) h += `<li>Goes out harder than the model in
+      ${hard.map(p => `${p.stroke} ${p.dist} <span class="num">(+${p.over.toFixed(1)} s over the expected drop-off)</span>`).join(", ")}.
+      A swimmer who does this will not hold it at a longer distance.</li>`;
+    if (fade.length) h += `<li>No closing kick in
+      ${fade.map(p => `${p.stroke} ${p.dist}`).join(", ")} &mdash; finishing slower than
+      the held pace rather than bringing it home.</li>`;
+    h += `</ul>`;
+  }
+  h += medleyTable(a.medley[200], 200) + medleyTable(a.medley[400], 400);
+
+  if (a.recent.length) {
+    h += `<h3>Raced in the last year</h3><p class="note">` +
+      a.recent.map(r => `${r.key.replace("|", " ")} <span class="num">${ROW.fmt(r.time)}</span>
+        <span class="dim">(${r.date})</span>`).join(" &middot; ") + `</p>`;
+  }
+  if (a.stale.length) {
+    h += `<h3>Not raced in over a year</h3><p class="note">` +
+      a.stale.slice(0, 10).map(r => `${r.key.replace("|", " ")}
+        <span class="dim">(${(r.days/365).toFixed(1)} yr)</span>`).join(" &middot; ") + `</p>`;
+  }
+  return h + `</div>`;
+}
+
+function swotBlock(s, course) {
+  const list = (o) => Object.entries(o).sort((a,b) => b[1].length - a[1].length)
+    .map(([d, names]) => `<li><strong>${d} m</strong> &mdash; ${names.length}
+      swimmer${names.length > 1 ? "s" : ""}: ${names.map(esc).join(", ")}</li>`).join("");
+
+  let h = `<div class="card"><h2>Squad SWOT &mdash;
+    ${course === "LC" ? "long course" : "short course"}</h2>
+    <p class="note">${s.n} swimmer${s.n > 1 ? "s" : ""}. Built from where each
+      sits against their own range, so it reads the group's shape rather than its speed.</p>`;
+
+  h += `<div class="quad"><h3>Strengths</h3>
+    <p class="note">The event each swimmer sits furthest ahead of their own range on.</p>
+    <ul>${list(s.strengths) || "<li>none read</li>"}</ul></div>`;
+
+  h += `<div class="quad w"><h3>Weaknesses</h3>
+    <p class="note">And the event their range says they are behind on.</p>
+    <ul>${list(s.weaknesses) || "<li>none read</li>"}</ul>`;
+  const im = Object.entries(s.imSlow).sort((a,b) => b[1].size - a[1].size);
+  if (im.length) h += `<p class="note" style="margin-top:12px">Medley legs reading slow:</p>
+    <ul>${im.map(([st, set]) => `<li><strong>${st}</strong> &mdash; ${set.size}
+      swimmer${set.size > 1 ? "s" : ""}: ${[...set].map(esc).join(", ")}</li>`).join("")}</ul>`;
+  h += `</div>`;
+
+  h += `<div class="quad o"><h3>Opportunities</h3>
+    <p class="note">Largest gains available, ranked. Each is a medley leg brought
+      back to the benchmark share.</p><ul>`;
+  h += s.gains.length
+    ? s.gains.slice(0, 10).map(g => `<li><span class="num">${g.secs.toFixed(1)} s</span>
+        &mdash; ${esc(g.name)}, ${g.stroke} on the ${g.target} IM</li>`).join("")
+    : `<li>none computed &mdash; needs a 100 or 200 in each of the four strokes</li>`;
+  h += `</ul></div>`;
+
+  h += `<div class="quad t"><h3>Threats</h3><ul>`;
+  if (s.stale.length) h += `<li><strong>${s.stale.length} best times over a year old.</strong>
+    Oldest: ${s.stale.slice(0,4).map(x => `${esc(x.name)} ${x.key.replace("|"," ")}
+      (${(x.days/365).toFixed(1)} yr)`).join(", ")}. Any read built on these describes
+      a past swimmer.</li>`;
+  if (s.narrow.length) h += `<li><strong>${s.narrow.length} swimmer(s) with a narrow
+    range</strong> &mdash; ${s.narrow.map(x => `${esc(x.name)} (${x.width.toFixed(1)} pts)`).join(", ")}.
+    Little to build from. Broaden before specialising.</li>`;
+  if (s.overpace.length) h += `<li><strong>${s.overpace.length} race(s) taken out harder
+    than the model.</strong> ${s.overpace.slice(0,4).map(x => `${esc(x.name)}
+      ${x.stroke} ${x.dist} (+${x.over.toFixed(1)})`).join(", ")}. These will not hold
+      at a longer distance.</li>`;
+  if (!s.stale.length && !s.narrow.length && !s.overpace.length) h += `<li>none read</li>`;
+  h += `</ul></div>`;
+
+  // what it sets for the season
+  const wk = Object.entries(s.weaknesses).sort((a,b) => b[1].length - a[1].length)[0];
+  const leg = im[0];
+  h += `<div class="call"><strong>What this sets for the season.</strong><ul style="margin-top:8px">`;
+  if (wk) h += `<li>Most common weak event: <strong>${wk[0]} m</strong>, ${wk[1].length}
+    of ${s.n}. That is a group-wide emphasis rather than a lane prescription.</li>`;
+  if (leg) h += `<li>Most common slow medley leg: <strong>${leg[0]}</strong>. A technical
+    block there pays across ${leg[1].size} of ${s.n} swimmers.</li>`;
+  if (s.narrow.length) h += `<li>${s.narrow.length} swimmer(s) need racing outside their
+    event before any specialising decision.</li>`;
+  h += `</ul></div></div>`;
+  return h;
+}
+
+async function run(files) {
+  $("status").textContent = `Reading ${files.length} report${files.length > 1 ? "s" : ""}…`;
+  $("help").classList.add("hidden");
+  const squad = [], failed = [];
+  for (const f of files) {
+    try {
+      const txt = await pdfToText(f);
+      const sw = ROW.parseReport(txt);
+      if (!sw.name) { failed.push(f.name); continue; }
+      squad.push(sw);
+    } catch (e) { failed.push(f.name + " (" + e.message + ")"); }
+  }
+  if (!squad.length) {
+    $("status").innerHTML = `<span class="behind">Could not read a swimmer from any of
+      those files.</span> They need to be swimrankings personal-best reports.`;
+    $("help").classList.remove("hidden");
+    return;
+  }
+  let h = "";
+  if (failed.length) h += `<div class="card"><div class="call warn">
+    <strong>Not read:</strong> ${failed.map(esc).join(", ")}.</div></div>`;
+
+  for (const course of ["LC", "SC"]) {
+    const any = squad.some(sw => Object.keys(course === "LC" ? sw.LC : sw.SC).length);
+    if (!any) continue;
+    const s = ROW.swot(squad, course, TODAY);
+    h += swotBlock(s, course);
+    h += `<div class="card"><h2>Swimmer by swimmer &mdash;
+      ${course === "LC" ? "long course" : "short course"}</h2>`;
+    for (const { sw, a } of s.per) h += swimmerCard(sw, a);
+    h += `</div>`;
+  }
+  $("out").innerHTML = h;
+  $("status").textContent = `${squad.length} swimmer${squad.length > 1 ? "s" : ""} read.`;
+  $("actions").style.display = "";
+}
+
+const drop = $("drop"), input = $("file");
+drop.onclick = () => input.click();
+input.onchange = () => input.files.length && run([...input.files]);
+["dragenter","dragover"].forEach(e => drop.addEventListener(e, ev => {
+  ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => {
+  ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", ev => {
+  const fs = [...ev.dataTransfer.files].filter(f => /\.pdf$/i.test(f.name));
+  if (fs.length) run(fs);
+});
+</script>
+</body>
+</html>
